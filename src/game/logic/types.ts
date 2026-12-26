@@ -1,8 +1,11 @@
+export interface Point {
+  x: number
+  y: number
+}
+
 export interface Input {
-  left: boolean
-  right: boolean
-  up: boolean
-  down: boolean
+  /** Mouse position in world coordinates, or null before the mouse has moved. */
+  aim: Point | null
   /** Weapon slots (1-4) the player is triggering. */
   slots: ReadonlySet<number>
 }

@@ -5,8 +5,9 @@ A 2D browser game with a half-3D look, in the tower defence family. The tone is 
 ## First levels
 
 - The tower is fixed to the ground in the middle of the screen.
-- `A` / `D` turn the cannon left and right. `W` raises it toward straight up, `S` lowers it to the side it leans.
+- The cannon points at the mouse. It never dips below horizontal.
 - `1`–`4` fire weapons.
+- `Esc` opens the pause menu (resume, restart, main menu).
 - At most four weapons can be equipped at a time.
 - The cannon shows a short aim line that fades out.
 

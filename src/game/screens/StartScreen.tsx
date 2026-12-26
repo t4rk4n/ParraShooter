@@ -23,13 +23,13 @@ export function StartScreen({ onStart }: StartScreenProps) {
         </button>
         <ul className="start-controls" aria-label="Controls">
           <li>
-            <kbd>W</kbd>
-            <kbd>A</kbd>
-            <kbd>S</kbd>
-            <kbd>D</kbd> aim
+            <kbd>Mouse</kbd> aim
           </li>
           <li>
             <kbd>1</kbd>–<kbd>4</kbd> fire weapons
+          </li>
+          <li>
+            <kbd>Esc</kbd> pause
           </li>
         </ul>
       </main>

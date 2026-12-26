@@ -1,4 +1,10 @@
-.level-end {
+.level {
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.level-menu {
   position: absolute;
   inset: 0;
   display: flex;
@@ -7,19 +13,20 @@
   justify-content: center;
   font-size: 2cqw;
   background: rgba(4, 6, 12, 0.78);
+  cursor: default;
 }
 
-.level-end h1 {
-  margin: 0;
+.level-menu h1 {
+  margin: 0 0 1cqw;
   font-size: 5cqw;
 }
 
-.level-end div {
+.level-menu div {
   display: flex;
   gap: 1.5cqw;
 }
 
-.level-end button {
+.level-menu button {
   padding: 0.8cqw 2.4cqw;
   font: inherit;
   font-weight: 800;
@@ -30,7 +37,7 @@
   cursor: pointer;
 }
 
-.level-end button:focus-visible {
+.level-menu button:focus-visible {
   outline: 0.3cqw solid #fff;
   outline-offset: 0.3cqw;
 }

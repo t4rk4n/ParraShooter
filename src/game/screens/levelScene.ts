@@ -1,5 +1,5 @@
 import { TOWER_X } from '../constants'
-import type { Keyboard } from '../input'
+import type { Controls } from '../input'
 import type { Status, Trooper, World } from '../logic/types'
 import { step } from '../logic/world'
 import { drawBackground } from '../render/background'
@@ -26,7 +26,8 @@ function drawTrooper(ctx: CanvasRenderingContext2D, trooper: Trooper, time: numb
 /** Returns the per-frame function that advances the world and draws it. */
 export function createLevelScene(
   world: World,
-  keyboard: Keyboard,
+  controls: Controls,
+  isPaused: () => boolean,
   onEnd: (status: Status) => void,
 ) {
   let lastTime: number | null = null
@@ -36,7 +37,11 @@ export function createLevelScene(
     const dt = lastTime === null ? 0 : Math.min(time - lastTime, MAX_STEP)
     lastTime = time
     // Redraws caused by resizing have no elapsed time and must not consume input.
-    if (dt > 0) step(world, keyboard.read(), dt)
+    if (dt > 0) {
+      // Read even while paused, so keys tapped in the menu do not fire on resume.
+      const input = controls.read()
+      if (!isPaused()) step(world, input, dt)
+    }
 
     drawBackground(ctx, world.time)
     for (const plane of world.planes) {

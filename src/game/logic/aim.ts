@@ -1,23 +1,12 @@
-import { TOWER } from './config'
+import { CANNON_PIVOT_Y, TOWER_X } from '../constants'
 import type { Input, World } from './types'
 
-const LEFT = -Math.PI
-const UP = -Math.PI / 2
-const RIGHT = 0
+/** Points the cannon at the mouse. It never dips below horizontal. */
+export function updateAim(world: World, input: Input) {
+  if (!input.aim) return
 
-/** A/D turn the cannon; W raises it toward straight up, S lowers it to the side it leans. */
-export function updateAim(world: World, input: Input, dt: number) {
-  const turn = TOWER.turnSpeed * dt
-  let angle = world.angle
-
-  if (input.left) angle -= turn
-  if (input.right) angle += turn
-  if (input.up) {
-    angle = angle < UP ? Math.min(angle + turn, UP) : Math.max(angle - turn, UP)
-  }
-  if (input.down) {
-    angle += angle < UP ? -turn : turn
-  }
-
-  world.angle = Math.min(RIGHT, Math.max(LEFT, angle))
+  const dx = input.aim.x - TOWER_X
+  const dy = input.aim.y - CANNON_PIVOT_Y
+  if (dy < 0) world.angle = Math.atan2(dy, dx)
+  else world.angle = dx < 0 ? -Math.PI : 0
 }

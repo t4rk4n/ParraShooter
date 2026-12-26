@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GROUND_Y, TOWER_X } from '../constants'
+import { CANNON_PIVOT_Y, GROUND_Y, TOWER_X } from '../constants'
 import { LEVEL_1, PLANE, TOWER, TROOPER } from './config'
 import type { Input, Plane, Trooper, World } from './types'
 import { createWorld, step } from './world'
@@ -14,7 +14,7 @@ function quietWorld(): World {
 }
 
 function input(overrides: Partial<Input> = {}): Input {
-  return { left: false, right: false, up: false, down: false, slots: new Set(), ...overrides }
+  return { aim: null, slots: new Set(), ...overrides }
 }
 
 const fire = (slot: number) => input({ slots: new Set([slot]) })
@@ -32,37 +32,32 @@ function plane(overrides: Partial<Plane> = {}): Plane {
 }
 
 describe('aiming', () => {
-  it('turns left with A and right with D', () => {
+  it('points the cannon at the mouse', () => {
     const world = quietWorld()
-    const start = world.angle
 
-    run(world, 0.2, input({ left: true }))
-    expect(world.angle).toBeLessThan(start)
+    step(world, input({ aim: { x: TOWER_X + 100, y: CANNON_PIVOT_Y - 100 } }), FRAME)
+    expect(world.angle).toBeCloseTo(-Math.PI / 4)
 
-    run(world, 0.4, input({ right: true }))
-    expect(world.angle).toBeGreaterThan(start)
+    step(world, input({ aim: { x: TOWER_X - 100, y: CANNON_PIVOT_Y - 100 } }), FRAME)
+    expect(world.angle).toBeCloseTo((-3 * Math.PI) / 4)
   })
 
-  it('never aims below horizontal', () => {
+  it('stays horizontal when the mouse is below the cannon', () => {
     const world = quietWorld()
 
-    run(world, 5, input({ left: true }))
+    step(world, input({ aim: { x: TOWER_X - 200, y: GROUND_Y } }), FRAME)
     expect(world.angle).toBe(-Math.PI)
 
-    run(world, 5, input({ right: true }))
+    step(world, input({ aim: { x: TOWER_X + 200, y: GROUND_Y } }), FRAME)
     expect(world.angle).toBe(0)
   })
 
-  it('raises toward straight up with W and lowers toward the leaning side with S', () => {
+  it('keeps its angle until the mouse has moved', () => {
     const world = quietWorld()
-    world.angle = -0.5
 
-    run(world, 3, input({ up: true }))
-    expect(world.angle).toBeCloseTo(-Math.PI / 2)
+    step(world, input(), FRAME)
 
-    world.angle = -2.5
-    run(world, 3, input({ down: true }))
-    expect(world.angle).toBe(-Math.PI)
+    expect(world.angle).toBe(-Math.PI / 2)
   })
 })
 

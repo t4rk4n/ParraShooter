@@ -1,4 +1,5 @@
-import type { Input } from './logic/types'
+import { WORLD_HEIGHT, WORLD_WIDTH } from './constants'
+import type { Input, Point } from './logic/types'
 
 const SLOT_KEYS: Readonly<Record<string, number>> = {
   Digit1: 1,
@@ -11,36 +12,57 @@ const SLOT_KEYS: Readonly<Record<string, number>> = {
   Numpad4: 4,
 }
 
-export interface Keyboard {
+export interface ControlTargets {
+  /** The element showing the world, used to translate mouse positions. */
+  view: HTMLElement
+  onPause: () => void
+}
+
+export interface Controls {
   /** Starts listening and returns the function that stops it. */
-  attach: () => () => void
-  /** Keys held now, plus weapon keys tapped since the previous read. */
+  attach: (targets: ControlTargets) => () => void
+  /** Mouse aim, plus weapon keys held now or tapped since the previous read. */
   read: () => Input
 }
 
-export function createKeyboard(): Keyboard {
+export function createControls(): Controls {
   const held = new Set<string>()
   const tapped = new Set<number>()
+  let aim: Point | null = null
 
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.ctrlKey || event.metaKey || event.altKey) return
-    held.add(event.code)
-    const slot = SLOT_KEYS[event.code]
-    if (slot) tapped.add(slot)
-  }
   const onKeyUp = (event: KeyboardEvent) => held.delete(event.code)
   // Keys released while the window is unfocused never send keyup.
   const onBlur = () => held.clear()
 
   return {
-    attach() {
+    attach({ view, onPause }) {
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.ctrlKey || event.metaKey || event.altKey) return
+        if (event.code === 'Escape') {
+          if (!event.repeat) onPause()
+          return
+        }
+        held.add(event.code)
+        const slot = SLOT_KEYS[event.code]
+        if (slot) tapped.add(slot)
+      }
+      const onPointerMove = (event: PointerEvent) => {
+        const bounds = view.getBoundingClientRect()
+        aim = {
+          x: ((event.clientX - bounds.left) / bounds.width) * WORLD_WIDTH,
+          y: ((event.clientY - bounds.top) / bounds.height) * WORLD_HEIGHT,
+        }
+      }
+
       window.addEventListener('keydown', onKeyDown)
       window.addEventListener('keyup', onKeyUp)
       window.addEventListener('blur', onBlur)
+      window.addEventListener('pointermove', onPointerMove)
       return () => {
         window.removeEventListener('keydown', onKeyDown)
         window.removeEventListener('keyup', onKeyUp)
         window.removeEventListener('blur', onBlur)
+        window.removeEventListener('pointermove', onPointerMove)
         held.clear()
         tapped.clear()
       }
@@ -53,13 +75,7 @@ export function createKeyboard(): Keyboard {
         const slot = SLOT_KEYS[code]
         if (slot) slots.add(slot)
       }
-      return {
-        left: held.has('KeyA'),
-        right: held.has('KeyD'),
-        up: held.has('KeyW'),
-        down: held.has('KeyS'),
-        slots,
-      }
+      return { aim, slots }
     },
   }
 }

@@ -2,7 +2,6 @@
 
 export const TOWER = {
   health: 100,
-  turnSpeed: 1.8,
   muzzleLength: 68,
 } as const
 

@@ -35,7 +35,7 @@ export function step(world: World, input: Input, dt: number) {
   updateEffects(world, dt)
   if (world.status !== 'playing') return
 
-  updateAim(world, input, dt)
+  updateAim(world, input)
   updateWeapons(world, input, dt)
   spawnPlanes(world, dt)
   updatePlanes(world, dt)
