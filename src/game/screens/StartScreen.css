@@ -1,0 +1,88 @@
+/* Sizes use cqw so the menu scales together with the canvas. */
+.start-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4cqw;
+  text-align: center;
+  pointer-events: none;
+}
+
+.start-title {
+  margin: 0;
+  font-size: 8cqw;
+  line-height: 1;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  color: #fff6e0;
+  text-shadow:
+    0 0.45cqw 0 #8a2f1f,
+    0 0.9cqw 1.6cqw rgba(0, 0, 0, 0.45);
+}
+
+.start-title span {
+  color: #ffb23f;
+}
+
+.start-tagline {
+  margin: 1.4cqw 0 2cqw;
+  font-size: 1.8cqw;
+  font-weight: 600;
+  text-shadow: 0 0.15cqw 0.4cqw rgba(0, 0, 0, 0.6);
+}
+
+.start-button {
+  pointer-events: auto;
+  padding: 1cqw 3.6cqw;
+  font: inherit;
+  font-size: 2cqw;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #33160c;
+  background: linear-gradient(#ffd06a, #f08c2e);
+  border: 0;
+  border-radius: 1cqw;
+  box-shadow: 0 0.5cqw 0 #8a2f1f;
+  cursor: pointer;
+}
+
+.start-button:hover {
+  filter: brightness(1.08);
+}
+
+.start-button:active {
+  transform: translateY(0.35cqw);
+  box-shadow: 0 0.15cqw 0 #8a2f1f;
+}
+
+.start-button:focus-visible {
+  outline: 0.3cqw solid #fff;
+  outline-offset: 0.3cqw;
+}
+
+.start-controls {
+  position: absolute;
+  bottom: 1.6cqw;
+  display: flex;
+  gap: 3cqw;
+  margin: 0;
+  padding: 0.8cqw 2cqw;
+  list-style: none;
+  font-size: 1.4cqw;
+  background: rgba(14, 20, 12, 0.6);
+  border-radius: 0.8cqw;
+}
+
+.start-controls kbd {
+  display: inline-block;
+  min-width: 2cqw;
+  margin-right: 0.3cqw;
+  padding: 0.1cqw 0.4cqw;
+  font: inherit;
+  font-weight: 700;
+  color: #23272e;
+  background: #f4efe4;
+  border-radius: 0.35cqw;
+}

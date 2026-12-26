@@ -1,0 +1,32 @@
+import { WORLD_WIDTH } from '../constants'
+import { drawBackground } from '../render/background'
+import { drawTower } from '../render/tower'
+import { drawParatrooper, drawPlane } from '../render/units'
+
+const PLANE_SPEED = 130
+const FALL_SPEED = 34
+/** Horizontal drop points, kept clear of the title and tower in the middle. */
+const DROPS = [150, 300, 980, 1130] as const
+const DROP_HEIGHT = 190
+const FALL_DISTANCE = 330
+
+/** Attract-mode animation behind the start menu. Purely visual, no game logic. */
+export function drawStartScene(ctx: CanvasRenderingContext2D, time: number) {
+  drawBackground(ctx, time)
+
+  const flight = WORLD_WIDTH + 400
+  const planeX = ((time * PLANE_SPEED) % flight) - 200
+  drawPlane(ctx, planeX, 120, 1, time)
+
+  DROPS.forEach((dropX, index) => {
+    const fallen = (time * FALL_SPEED + index * 85) % FALL_DISTANCE
+    const sway = Math.sin(time * 1.6 + index * 2) * 0.12
+    ctx.globalAlpha = Math.min(1, fallen / 30, (FALL_DISTANCE - fallen) / 40)
+    drawParatrooper(ctx, dropX, DROP_HEIGHT + fallen, sway)
+    ctx.globalAlpha = 1
+  })
+
+  // Sweep the cannon across the sky; it never dips below horizontal.
+  const angle = -Math.PI / 2 + Math.sin(time * 0.6) * 1.25
+  drawTower(ctx, angle)
+}
