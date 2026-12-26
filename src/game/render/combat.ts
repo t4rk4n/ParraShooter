@@ -70,6 +70,20 @@ export function drawEffect(ctx: CanvasRenderingContext2D, effect: Effect) {
       break
     }
 
+    case 'shield': {
+      // Ripple where the shield stopped a round.
+      ctx.strokeStyle = '#eaffff'
+      ctx.lineWidth = 4
+      ctx.beginPath()
+      ctx.arc(effect.x, effect.y, effect.radius * progress + 4, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.fillStyle = 'rgba(79, 227, 240, 0.5)'
+      ctx.beginPath()
+      ctx.arc(effect.x, effect.y, effect.radius * 0.5 * (1 - progress), 0, Math.PI * 2)
+      ctx.fill()
+      break
+    }
+
     case 'ring': {
       // An energy shockwave with arcs crackling along its edge.
       const radius = effect.radius * progress

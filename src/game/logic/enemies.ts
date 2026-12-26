@@ -1,6 +1,6 @@
 import { CANNON_PIVOT_Y, GROUND_Y, TOWER_X, WORLD_WIDTH } from '../constants'
-import { LEVEL_1, PLANE, TOWER, TROOPER } from './config'
-import type { Plane, Trooper, World } from './types'
+import { LEVEL_1, PLANES, TOWER, TROOPER } from './config'
+import type { Plane, PlaneKind, Trooper, World } from './types'
 
 const GROUND_POSITION = GROUND_Y - TROOPER.feet
 
@@ -24,56 +24,65 @@ function pickDrops(random: () => number, side: 'left' | 'right', count: number):
   })
 }
 
-function createPlane(world: World): Plane {
+function createPlane(world: World, kind: PlaneKind): Plane {
   const { random } = world
+  const spec = PLANES[kind]
   const direction = random() < 0.5 ? 1 : -1
   const [entry, exit] =
     direction === 1 ? (['left', 'right'] as const) : (['right', 'left'] as const)
+  const count = spec.minDrops + Math.floor(random() * (spec.maxDrops - spec.minDrops + 1))
+  // Most of the load goes on the side the plane comes from.
+  const onExit = Math.floor(count / 2)
   const drops = [
-    ...pickDrops(random, entry, PLANE.dropsOnEntry),
-    ...pickDrops(random, exit, PLANE.dropsOnExit),
+    ...pickDrops(random, entry, count - onExit),
+    ...pickDrops(random, exit, onExit),
   ]
 
   return {
     id: world.nextId++,
-    x: direction === 1 ? -PLANE.margin : WORLD_WIDTH + PLANE.margin,
-    y: PLANE.minY + random() * (PLANE.maxY - PLANE.minY),
+    kind,
+    shielded: spec.shielded,
+    x: direction === 1 ? -spec.margin : WORLD_WIDTH + spec.margin,
+    y: spec.minY + random() * (spec.maxY - spec.minY),
     direction,
-    hp: PLANE.hp,
+    hp: spec.hp,
     drops: drops.sort((a, b) => (a - b) * direction),
   }
 }
 
 export function spawnPlanes(world: World, dt: number) {
-  if (world.planesSpawned >= LEVEL_1.planes) return
+  if (world.planesSpawned >= LEVEL_1.planes.length) return
   world.spawnTimer -= dt
   if (world.spawnTimer > 0) return
 
-  world.planes.push(createPlane(world))
+  world.planes.push(createPlane(world, LEVEL_1.planes[world.planesSpawned]))
   world.planesSpawned++
   world.spawnTimer = LEVEL_1.planeInterval
 }
 
 export function updatePlanes(world: World, dt: number) {
   for (const plane of world.planes) {
-    plane.x += plane.direction * PLANE.speed * dt
+    const spec = PLANES[plane.kind]
+    plane.x += plane.direction * spec.speed * dt
 
     while (plane.drops.length > 0 && (plane.x - plane.drops[0]) * plane.direction >= 0) {
       world.troopers.push({
         id: world.nextId++,
         x: plane.drops[0],
-        y: plane.y + 30,
+        y: plane.y + spec.dropOffsetY,
         state: 'chute',
         fallSpeed: TROOPER.chuteSpeed,
         shotTimer: TROOPER.shotInterval,
       })
       plane.drops.shift()
+      plane.shielded = false
     }
   }
 
-  world.planes = world.planes.filter(
-    (plane) => plane.x >= -PLANE.margin - 10 && plane.x <= WORLD_WIDTH + PLANE.margin + 10,
-  )
+  world.planes = world.planes.filter((plane) => {
+    const reach = PLANES[plane.kind].margin + 10
+    return plane.x >= -reach && plane.x <= WORLD_WIDTH + reach
+  })
 }
 
 function shootTower(world: World, trooper: Trooper) {

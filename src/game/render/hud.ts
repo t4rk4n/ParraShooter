@@ -59,7 +59,7 @@ function drawHealth(ctx: CanvasRenderingContext2D, health: number) {
 function drawScore(ctx: CanvasRenderingContext2D, world: World) {
   panel(ctx, HUD_WIDTH - 376, 16, 360, 44)
   // Still to arrive plus still in the air.
-  const planesLeft = LEVEL_1.planes - world.planesSpawned + world.planes.length
+  const planesLeft = LEVEL_1.planes.length - world.planesSpawned + world.planes.length
   text(ctx, `Planes left ${planesLeft}`, HUD_WIDTH - 360, 39, 18)
   text(ctx, `XP ${world.xp}`, HUD_WIDTH - 130, 39, 18, '#9fd8ff', 'right')
   text(ctx, `Gold ${world.gold}`, HUD_WIDTH - 32, 39, 18, '#ffd06a', 'right')

@@ -9,21 +9,45 @@ export const CANNON = { cooldown: 1, shellSpeed: 1150, shellRadius: 5 } as const
 
 export const BLAST = { cooldown: 10, radius: 260 } as const
 
-export const PLANE = {
-  hp: 3,
-  speed: 220,
-  minY: 130,
-  maxY: 220,
-  /** How far outside the screen a plane appears and disappears. */
-  margin: 100,
-  halfWidth: 66,
-  halfHeight: 22,
-  /** Paratroopers dropped before passing the tower, and after it. */
-  dropsOnEntry: 2,
-  dropsOnExit: 1,
-  xp: 50,
-  gold: 30,
+export const PLANES = {
+  /** Light dropship: fast and unprotected. */
+  light: {
+    hp: 3,
+    speed: 265,
+    minY: 130,
+    maxY: 220,
+    /** How far outside the screen it appears and disappears. */
+    margin: 100,
+    halfWidth: 66,
+    halfHeight: 22,
+    /** Paratroopers carried; a random number in this range. */
+    minDrops: 3,
+    maxDrops: 3,
+    dropOffsetY: 30,
+    shielded: false,
+    xp: 50,
+    gold: 30,
+  },
+  /** Heavy carrier: slow and big, shielded until it starts dropping. */
+  heavy: {
+    hp: 6,
+    speed: 135,
+    minY: 155,
+    maxY: 215,
+    margin: 140,
+    halfWidth: 112,
+    halfHeight: 34,
+    minDrops: 4,
+    maxDrops: 6,
+    dropOffsetY: 62,
+    shielded: true,
+    xp: 120,
+    gold: 80,
+  },
 } as const
+
+/** Size of the shield bubble beyond a plane's hull. */
+export const SHIELD_PADDING = { x: 16, y: 22 } as const
 
 export const TROOPER = {
   chuteSpeed: 42,
@@ -45,7 +69,8 @@ export const TROOPER = {
 } as const
 
 export const LEVEL_1 = {
-  planes: 5,
+  /** The planes of the level, in arrival order. */
+  planes: ['light', 'light', 'heavy', 'light', 'heavy'],
   firstPlaneDelay: 1.5,
   planeInterval: 9,
   /** Troopers are never dropped closer than this to the tower's centre. */

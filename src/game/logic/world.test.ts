@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CANNON_PIVOT_Y, GROUND_Y, TOWER_X } from '../constants'
-import { LEVEL_1, PLANE, TOWER, TROOPER } from './config'
+import { LEVEL_1, PLANES, TOWER, TROOPER } from './config'
 import type { Input, Plane, Trooper, World } from './types'
 import { createWorld, step } from './world'
 
@@ -28,7 +28,17 @@ function trooper(overrides: Partial<Trooper> = {}): Trooper {
 }
 
 function plane(overrides: Partial<Plane> = {}): Plane {
-  return { id: 2, x: TOWER_X, y: 120, direction: 1, hp: PLANE.hp, drops: [], ...overrides }
+  return {
+    id: 2,
+    kind: 'light',
+    shielded: false,
+    x: TOWER_X,
+    y: 120,
+    direction: 1,
+    hp: PLANES.light.hp,
+    drops: [],
+    ...overrides,
+  }
 }
 
 describe('aiming', () => {
@@ -123,8 +133,8 @@ describe('cannon', () => {
       expect(world.planes).toHaveLength(shot < 3 ? 1 : 0)
     }
 
-    expect(world.xp).toBe(PLANE.xp)
-    expect(world.gold).toBe(PLANE.gold)
+    expect(world.xp).toBe(PLANES.light.xp)
+    expect(world.gold).toBe(PLANES.light.gold)
   })
 })
 
@@ -205,6 +215,68 @@ describe('enemies', () => {
   })
 })
 
+describe('carrier', () => {
+  /** Spawns the third plane of the level, which is the first carrier. */
+  function carrierWorld(roll: number) {
+    const world = createWorld(() => roll)
+    world.planesSpawned = 2
+    world.spawnTimer = 0
+    step(world, input(), FRAME)
+    return world
+  }
+
+  it('arrives shielded, and is bigger and slower than the dropship', () => {
+    const [carrier] = carrierWorld(0.1).planes
+
+    expect(carrier.kind).toBe('heavy')
+    expect(carrier.shielded).toBe(true)
+    expect(PLANES.heavy.speed).toBeLessThan(PLANES.light.speed)
+    expect(PLANES.heavy.halfWidth).toBeGreaterThan(PLANES.light.halfWidth)
+  })
+
+  it.each([
+    [0, 4],
+    [0.5, 5],
+    [0.999, 6],
+  ])('carries a random load of four to six (roll %s)', (roll, count) => {
+    expect(carrierWorld(roll).planes[0].drops).toHaveLength(count)
+  })
+
+  it('takes no damage while its shield is up', () => {
+    const world = quietWorld()
+    const carrier = plane({ kind: 'heavy', hp: PLANES.heavy.hp, shielded: true })
+    world.planes.push(carrier)
+
+    step(world, fire(1), FRAME)
+    for (let i = 0; i < 40; i++) {
+      carrier.x = TOWER_X
+      step(world, input(), FRAME)
+    }
+
+    expect(carrier.hp).toBe(PLANES.heavy.hp)
+    expect(world.shells).toHaveLength(0)
+  })
+
+  it('lowers its shield at the first drop and can then be shot down', () => {
+    const world = quietWorld()
+    const carrier = plane({ kind: 'heavy', hp: 1, shielded: true, x: 190, drops: [200] })
+    world.planes.push(carrier)
+
+    run(world, 0.2)
+    expect(carrier.shielded).toBe(false)
+
+    step(world, fire(1), FRAME)
+    for (let i = 0; i < 40; i++) {
+      carrier.x = TOWER_X
+      step(world, input(), FRAME)
+    }
+
+    expect(world.planes).toHaveLength(0)
+    expect(world.xp).toBe(PLANES.heavy.xp)
+    expect(world.gold).toBe(PLANES.heavy.gold)
+  })
+})
+
 describe('level end', () => {
   it('is lost when the tower has no health left', () => {
     const world = quietWorld()
@@ -221,7 +293,7 @@ describe('level end', () => {
 
   it('is won when every plane has come and no enemy is left', () => {
     const world = createWorld(() => 0.5)
-    world.planesSpawned = LEVEL_1.planes
+    world.planesSpawned = LEVEL_1.planes.length
 
     step(world, input(), FRAME)
 

@@ -25,7 +25,8 @@ Art style: original, futuristic military pixel art with a fine grain, in a neon 
 - A plane enters from the left or right (random) and drops paratroopers.
 - A paratrooper who lands walks to the tower and shoots at it.
 - One cannon hit kills a paratrooper. Hitting the parachute instead makes them fall to the ground.
-- A plane takes three cannon hits.
+- A light dropship takes three cannon hits.
+- A heavy carrier is bigger and slower, carries 4 to 6 paratroopers and takes six hits. Its shield stops all shots until its first drop, when the shield lowers and stays down.
 
 ## Later (keep in mind, not built yet)
 
@@ -35,7 +36,7 @@ Art style: original, futuristic military pixel art with a fine grain, in a neon 
 ## Level 1 as built
 
 - Tower health 100. Each enemy shot takes 4.
-- 5 planes, 9 seconds apart, each dropping 3 paratroopers: two on the side it comes from, one on the far side before it leaves.
+- 5 planes, 9 seconds apart: dropship, dropship, carrier, dropship, carrier. A dropship carries 3 paratroopers. Each plane drops more on the side it comes from than on the far side.
 - Cleared when every plane has come and no enemy is left. Lost at 0 health.
-- Paratrooper: 10 XP, 5 gold. Plane: 50 XP, 30 gold.
+- Paratrooper: 10 XP, 5 gold. Dropship: 50 XP, 30 gold. Carrier: 120 XP, 80 gold.
 - Tuning numbers live in `src/game/logic/config.ts`.

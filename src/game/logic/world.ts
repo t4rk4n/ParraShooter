@@ -43,7 +43,7 @@ export function step(world: World, input: Input, dt: number) {
   updateShells(world, dt)
 
   const cleared =
-    world.planesSpawned >= LEVEL_1.planes &&
+    world.planesSpawned >= LEVEL_1.planes.length &&
     world.planes.length === 0 &&
     world.troopers.length === 0
   if (world.health <= 0) world.status = 'lost'

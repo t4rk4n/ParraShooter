@@ -1,3 +1,5 @@
+import { PLANES, SHIELD_PADDING } from '../logic/config'
+import type { Plane } from '../logic/types'
 import { drawSprite, sprite, type Paint } from './pixel'
 
 const OUTLINE = '#07090d'
@@ -78,6 +80,125 @@ export function drawPlane(
     ctx.fillRect(-60, -24, 5, 5)
     ctx.fillStyle = '#7dff9a'
     ctx.fillRect(66, 4, 5, 5)
+  }
+  ctx.restore()
+}
+
+/** A heavy carrier, nose to the right. Its bay opens once the shield is down. */
+function carrier(open: boolean) {
+  return sprite(150, 58, 75, 26, (paint) => {
+    // Twin tail fins.
+    for (let row = 0; row < 14; row++) {
+      for (const x of [6, 22]) {
+        paint(x + row, 2 + row, 12, 1, OUTLINE)
+        paint(x + row + 2, 2 + row, 8, 1, HULL_DARK)
+      }
+    }
+    // Deep, blunt fuselage: [from row, to row, left, right]
+    const sections: [number, number, number, number][] = [
+      [14, 18, 14, 118], [18, 22, 6, 132], [22, 34, 4, 144], [34, 38, 8, 138], [38, 42, 22, 118],
+    ]
+    for (const [top, bottom, left, right] of sections) {
+      paint(left - 1, top - 1, right - left + 2, bottom - top + 2, OUTLINE)
+    }
+    for (const [top, bottom, left, right] of sections) {
+      paint(left, top, right - left, bottom - top, top < 22 ? HULL_LIGHT : top < 34 ? HULL : HULL_DARK)
+    }
+    // Armour plating, rivets and markings.
+    for (const x of [30, 52, 96, 118]) paint(x, 22, 1, 16, HULL_DARK)
+    paint(8, 28, 132, 1, HULL_DARK)
+    for (let x = 16; x < 136; x += 8) paint(x, 25, 1, 1, HULL_LIGHT)
+    for (let x = 100; x < 116; x += 6) paint(x, 31, 3, 5, '#c9962f')
+    // Bridge windows.
+    paint(122, 23, 16, 4, '#4fe3f0')
+    paint(124, 23, 4, 1, '#e8feff')
+    paint(130, 27, 12, 2, '#2a93a8')
+    // Four engine pods.
+    for (const x of [14, 34, 100, 122]) {
+      paint(x, 40, 16, 9, OUTLINE)
+      paint(x + 1, 41, 14, 3, HULL)
+      paint(x + 1, 44, 14, 4, HULL_DARK)
+      paint(x + 3, 49, 10, 2, OUTLINE)
+    }
+    paint(0, 24, 5, 10, OUTLINE)
+    paint(1, 25, 3, 8, '#ff9a3c')
+
+    // Drop bay.
+    paint(55, 30, 38, 12, OUTLINE)
+    if (open) {
+      paint(57, 32, 34, 10, '#3a1b12')
+      paint(59, 33, 30, 2, '#ffb45e')
+      paint(62, 37, 24, 5, '#8a4a22')
+      // Doors hanging open.
+      paint(51, 40, 5, 14, OUTLINE)
+      paint(52, 41, 3, 12, HULL)
+      paint(92, 40, 5, 14, OUTLINE)
+      paint(93, 41, 3, 12, HULL)
+    } else {
+      paint(57, 32, 34, 8, HULL_DARK)
+      paint(73, 32, 2, 8, OUTLINE)
+      for (let x = 60; x < 90; x += 6) paint(x, 39, 3, 1, '#c9962f')
+    }
+  })
+}
+
+const carrierClosed = carrier(false)
+const carrierOpen = carrier(true)
+
+/** The energy bubble that protects a carrier until it starts dropping. */
+function drawShield(ctx: CanvasRenderingContext2D, time: number) {
+  const radiusX = PLANES.heavy.halfWidth + SHIELD_PADDING.x
+  const radiusY = PLANES.heavy.halfHeight + SHIELD_PADDING.y
+  const pulse = 0.5 + Math.sin(time * 5) * 0.5
+
+  ctx.fillStyle = `rgba(79, 227, 240, ${0.08 + pulse * 0.06})`
+  ctx.strokeStyle = `rgba(140, 245, 255, ${0.5 + pulse * 0.35})`
+  ctx.lineWidth = 3
+  ctx.beginPath()
+  ctx.ellipse(0, 0, radiusX, radiusY, 0, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.stroke()
+
+  // Motes running around the bubble.
+  ctx.fillStyle = '#eaffff'
+  for (let i = 0; i < 8; i++) {
+    const angle = time * 1.5 + (i / 8) * Math.PI * 2
+    ctx.fillRect(Math.cos(angle) * radiusX - 3, Math.sin(angle) * radiusY - 3, 6, 6)
+  }
+}
+
+export function drawCarrier(
+  ctx: CanvasRenderingContext2D,
+  { x, y, direction, shielded, hp }: Plane,
+  time: number,
+) {
+  ctx.save()
+  ctx.translate(x, y)
+
+  ctx.save()
+  ctx.scale(direction, 1)
+  const flicker = 1 + Math.sin(time * 34) * 0.2
+  for (const flameX of [-83, -52, 51, 86]) {
+    ctx.fillStyle = 'rgba(255, 154, 60, 0.4)'
+    ctx.fillRect(flameX - 9, 39, 18, 20 * flicker)
+    ctx.fillStyle = '#ffe9b0'
+    ctx.fillRect(flameX - 4, 39, 8, 9 * flicker)
+  }
+  drawSprite(ctx, shielded ? carrierClosed() : carrierOpen(), 0, 0)
+  if (Math.sin(time * 4) > 0) {
+    ctx.fillStyle = '#ff4d5e'
+    ctx.fillRect(-100, -40, 6, 6)
+    ctx.fillRect(-74, -40, 6, 6)
+  }
+  ctx.restore()
+
+  if (shielded) drawShield(ctx, time)
+  else if (hp < PLANES.heavy.hp) {
+    // Hull strength, shown once it has been hit.
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)'
+    ctx.fillRect(-52, -56, 104, 9)
+    ctx.fillStyle = '#ff4d5e'
+    ctx.fillRect(-50, -54, (100 * hp) / PLANES.heavy.hp, 5)
   }
   ctx.restore()
 }

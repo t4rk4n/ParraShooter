@@ -8,7 +8,13 @@ import { drawEffect, drawShell } from '../render/combat'
 import { drawHud } from '../render/hud'
 import { drawPixelated } from '../render/pixel'
 import { drawTower } from '../render/tower'
-import { drawFallingTrooper, drawParatrooper, drawPlane, drawSoldier } from '../render/units'
+import {
+  drawCarrier,
+  drawFallingTrooper,
+  drawParatrooper,
+  drawPlane,
+  drawSoldier,
+} from '../render/units'
 
 /** Longest simulated step, so a stalled tab does not teleport everything. */
 const MAX_STEP = 0.05
@@ -55,7 +61,8 @@ export function createLevelScene(
     drawPixelated(ctx, (art) => {
       drawBackground(art, world.time)
       for (const plane of world.planes) {
-        drawPlane(art, plane.x, plane.y, plane.direction, world.time)
+        if (plane.kind === 'heavy') drawCarrier(art, plane, world.time)
+        else drawPlane(art, plane.x, plane.y, plane.direction, world.time)
       }
       drawTower(art, world.angle, recoil(world))
       for (const trooper of world.troopers) drawTrooper(art, trooper, world.time)

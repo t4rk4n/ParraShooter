@@ -10,8 +10,13 @@ export interface Input {
   slots: ReadonlySet<number>
 }
 
+export type PlaneKind = 'light' | 'heavy'
+
 export interface Plane {
   id: number
+  kind: PlaneKind
+  /** A shielded plane takes no damage. The shield lowers at its first drop. */
+  shielded: boolean
   x: number
   y: number
   direction: 1 | -1
@@ -48,6 +53,7 @@ interface EffectBase {
 export type Effect =
   | (EffectBase & { kind: 'burst'; radius: number })
   | (EffectBase & { kind: 'ring'; radius: number })
+  | (EffectBase & { kind: 'shield'; radius: number })
   | (EffectBase & { kind: 'tracer'; toX: number; toY: number })
 
 export type Status = 'playing' | 'won' | 'lost'

@@ -1,7 +1,7 @@
 import { CANNON_PIVOT_Y, TOWER_X, WORLD_HEIGHT, WORLD_WIDTH } from '../constants'
-import { BLAST, CANNON, PLANE, TOWER, TROOPER } from './config'
+import { BLAST, CANNON, PLANES, SHIELD_PADDING, TOWER, TROOPER } from './config'
 import { rewardTrooper } from './enemies'
-import type { Input, Shell, World } from './types'
+import type { Input, Plane, Shell, World } from './types'
 
 /** Longest distance a shell moves between hit checks, so it cannot skip a target. */
 const HIT_CHECK_SPACING = 6
@@ -50,22 +50,34 @@ export function updateWeapons(world: World, input: Input, dt: number) {
   if (input.slots.has(2) && cooldowns.blast === 0) fireBlast(world)
 }
 
+/** Whether a shell at this point touches the plane, or its shield while raised. */
+function touchesPlane(plane: Plane, x: number, y: number): boolean {
+  const { halfWidth, halfHeight } = PLANES[plane.kind]
+  const dx = Math.abs(plane.x - x)
+  const dy = Math.abs(plane.y - y)
+
+  if (!plane.shielded) {
+    return dx <= halfWidth + CANNON.shellRadius && dy <= halfHeight + CANNON.shellRadius
+  }
+  return Math.hypot(dx / (halfWidth + SHIELD_PADDING.x), dy / (halfHeight + SHIELD_PADDING.y)) <= 1
+}
+
 /** Applies a hit at the shell's position. Returns true if the shell was used up. */
 function hitSomething(world: World, shell: Shell): boolean {
   const { x, y } = shell
 
-  const plane = world.planes.find(
-    (p) =>
-      Math.abs(p.x - x) <= PLANE.halfWidth + CANNON.shellRadius &&
-      Math.abs(p.y - y) <= PLANE.halfHeight + CANNON.shellRadius,
-  )
+  const plane = world.planes.find((p) => touchesPlane(p, x, y))
   if (plane) {
+    if (plane.shielded) {
+      world.effects.push({ kind: 'shield', x, y, radius: 34, age: 0, duration: 0.3 })
+      return true
+    }
     plane.hp--
     burst(world, x, y, 20)
     if (plane.hp <= 0) {
       world.planes = world.planes.filter((p) => p !== plane)
-      world.xp += PLANE.xp
-      world.gold += PLANE.gold
+      world.xp += PLANES[plane.kind].xp
+      world.gold += PLANES[plane.kind].gold
       burst(world, plane.x, plane.y, 80)
     }
     return true
