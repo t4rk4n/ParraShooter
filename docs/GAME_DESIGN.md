@@ -2,6 +2,8 @@
 
 A 2D browser game with a half-3D look, in the tower defence family. The tone is dark: night sky, burnt horizon, and a world that feels large around a small tower.
 
+Art style: original, futuristic military pixel art with a fine grain, in a neon war-zone city (mood reference: Warped City). Energy shots: cyan for the tower, red for the enemy.
+
 ## First levels
 
 - The tower is fixed to the ground in the middle of the screen.

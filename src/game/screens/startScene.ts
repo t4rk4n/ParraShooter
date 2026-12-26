@@ -1,5 +1,6 @@
 import { WORLD_WIDTH } from '../constants'
 import { drawBackground } from '../render/background'
+import { drawPixelated } from '../render/pixel'
 import { drawTower } from '../render/tower'
 import { drawParatrooper, drawPlane } from '../render/units'
 
@@ -11,7 +12,11 @@ const DROP_HEIGHT = 240
 const FALL_DISTANCE = 410
 
 /** Attract-mode animation behind the start menu. Purely visual, no game logic. */
-export function drawStartScene(ctx: CanvasRenderingContext2D, time: number) {
+export function drawStartScene(target: CanvasRenderingContext2D, time: number) {
+  drawPixelated(target, (ctx) => drawScene(ctx, time))
+}
+
+function drawScene(ctx: CanvasRenderingContext2D, time: number) {
   drawBackground(ctx, time)
 
   const flight = WORLD_WIDTH + 400

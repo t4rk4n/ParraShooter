@@ -1,16 +1,103 @@
 import { CANNON_PIVOT_Y, GROUND_Y, TOWER_X } from '../constants'
+import { ART_PIXEL, drawSprite, sprite, type Paint } from './pixel'
 
-const AIM_LINE_START = 74
-const AIM_LINE_END = 230
+const AIM_LINE_START = 82
+const AIM_LINE_END = 250
 
-/** Aim line that fades out away from the muzzle. Drawn in cannon-local space. */
+const OUTLINE = '#0a0c12'
+const DARK = '#232a39'
+const MID = '#3b465c'
+const LIGHT = '#5d6c88'
+const SHINE = '#93a6c4'
+const GLOW = '#4fe3f0'
+
+/** A sloped, outlined slab of armour, centred on `center`. */
+function slab(paint: Paint, center: number, top: number, height: number, topHalf: number, bottomHalf: number) {
+  for (let row = 0; row < height; row++) {
+    const half = Math.round(topHalf + ((bottomHalf - topHalf) * row) / height)
+    const y = top + row
+    paint(center - half, y, half * 2, 1, OUTLINE)
+    if (row === 0 || row === height - 1) continue
+    // Three shades across the face make the flat slab read as solid.
+    paint(center - half + 1, y, half * 2 - 2, 1, MID)
+    paint(center - half + 3, y, Math.round(half * 0.45), 1, LIGHT)
+    paint(center + Math.round(half * 0.35), y, Math.round(half * 0.65) - 1, 1, DARK)
+  }
+  paint(center - topHalf + 1, top + 1, topHalf * 2 - 2, 1, SHINE)
+}
+
+const BASE_HEIGHT = 80
+const base = sprite(100, BASE_HEIGHT, 50, BASE_HEIGHT, (paint) => {
+  slab(paint, 50, 66, 14, 40, 48)
+  slab(paint, 50, 34, 33, 30, 38)
+  slab(paint, 50, 8, 27, 24, 29)
+  slab(paint, 50, 0, 9, 31, 29)
+
+  // Hazard stripes on the foot.
+  for (let x = 16; x < 84; x += 8) {
+    for (let row = 0; row < 4; row++) paint(x + row, 71 + row, 4, 1, '#c9962f')
+  }
+
+  // Vents, rivets and power conduits.
+  for (let y = 14; y < 28; y += 4) paint(56, y, 14, 2, OUTLINE)
+  for (const x of [30, 36, 64, 70]) paint(x, 38, 2, 2, SHINE)
+  paint(25, 44, 2, 20, GLOW)
+  paint(73, 44, 2, 20, GLOW)
+  paint(34, 22, 12, 3, GLOW)
+
+  // Blast door.
+  paint(40, 44, 20, 23, OUTLINE)
+  paint(42, 46, 16, 21, DARK)
+  paint(49, 46, 2, 21, OUTLINE)
+  paint(44, 50, 4, 2, '#ff9a3c')
+  paint(52, 50, 4, 2, '#ff9a3c')
+})
+
+const turret = sprite(36, 28, 18, 14, (paint) => {
+  const rows = [8, 11, 13, 15, 16, 17, 17, 18, 18, 18, 18, 18, 17, 17, 16, 15]
+  rows.forEach((half, row) => {
+    const y = 5 + row
+    paint(18 - half, y, half * 2, 1, OUTLINE)
+    if (row > 0 && row < rows.length - 1) {
+      paint(19 - half, y, half * 2 - 2, 1, row < 7 ? LIGHT : MID)
+      paint(20, y, half - 3, 1, row < 7 ? MID : DARK)
+    }
+  })
+  paint(12, 7, 9, 1, SHINE)
+  // Sensor mast.
+  paint(7, 0, 1, 7, LIGHT)
+  paint(6, 0, 3, 2, '#ff4d5e')
+  // Pivot core.
+  paint(13, 9, 10, 10, OUTLINE)
+  paint(15, 11, 6, 6, GLOW)
+  paint(16, 12, 3, 3, '#e8feff')
+})
+
+/** A twin-rail cannon, pointing right from the pivot. */
+const barrel = sprite(48, 18, 0, 9, (paint) => {
+  paint(4, 3, 24, 12, OUTLINE)
+  paint(5, 4, 22, 10, MID)
+  paint(5, 4, 22, 2, SHINE)
+  paint(5, 11, 22, 3, DARK)
+  for (const y of [2, 12]) {
+    paint(26, y, 20, 4, OUTLINE)
+    paint(27, y + 1, 18, 2, LIGHT)
+  }
+  paint(28, 7, 16, 4, DARK)
+  for (let x = 29; x < 43; x += 4) paint(x, 6, 2, 6, GLOW)
+  paint(42, 1, 6, 16, OUTLINE)
+  paint(43, 2, 4, 5, MID)
+  paint(43, 11, 4, 5, MID)
+})
+
+/** Targeting beam that fades out away from the muzzle. Drawn in cannon-local space. */
 function drawAimLine(ctx: CanvasRenderingContext2D) {
   const fade = ctx.createLinearGradient(AIM_LINE_START, 0, AIM_LINE_END, 0)
-  fade.addColorStop(0, 'rgba(255, 255, 255, 0.9)')
-  fade.addColorStop(1, 'rgba(255, 255, 255, 0)')
+  fade.addColorStop(0, 'rgba(120, 240, 255, 0.85)')
+  fade.addColorStop(1, 'rgba(120, 240, 255, 0)')
   ctx.strokeStyle = fade
-  ctx.lineWidth = 3
-  ctx.setLineDash([10, 8])
+  ctx.lineWidth = ART_PIXEL * 1.5
+  ctx.setLineDash([9, 9])
   ctx.beginPath()
   ctx.moveTo(AIM_LINE_START, 0)
   ctx.lineTo(AIM_LINE_END, 0)
@@ -18,78 +105,34 @@ function drawAimLine(ctx: CanvasRenderingContext2D) {
   ctx.setLineDash([])
 }
 
-function drawBody(ctx: CanvasRenderingContext2D) {
-  const topY = CANNON_PIVOT_Y + 14
-
-  ctx.fillStyle = 'rgba(20, 28, 10, 0.35)'
-  ctx.beginPath()
-  ctx.ellipse(TOWER_X + 16, GROUND_Y + 4, 86, 16, 0, 0, Math.PI * 2)
-  ctx.fill()
-
-  // Horizontal shading makes the flat shape read as a round tower.
-  const stone = ctx.createLinearGradient(TOWER_X - 56, 0, TOWER_X + 56, 0)
-  stone.addColorStop(0, '#3b3a40')
-  stone.addColorStop(0.35, '#77737a')
-  stone.addColorStop(1, '#26252b')
-  ctx.fillStyle = stone
-  ctx.beginPath()
-  ctx.moveTo(TOWER_X - 58, GROUND_Y)
-  ctx.lineTo(TOWER_X - 42, topY)
-  ctx.lineTo(TOWER_X + 42, topY)
-  ctx.lineTo(TOWER_X + 58, GROUND_Y)
-  ctx.ellipse(TOWER_X, GROUND_Y, 58, 11, 0, 0, Math.PI)
-  ctx.fill()
-
-  ctx.strokeStyle = 'rgba(40, 36, 32, 0.35)'
-  ctx.lineWidth = 2
-  for (let y = GROUND_Y - 24; y > topY + 8; y -= 24) {
-    const half = 42 + (16 * (y - topY)) / (GROUND_Y - topY)
-    ctx.beginPath()
-    ctx.ellipse(TOWER_X, y, half, 7, 0, 0, Math.PI)
-    ctx.stroke()
-  }
-
-  // Lamp light behind the door.
-  ctx.fillStyle = '#e0913a'
-  ctx.beginPath()
-  ctx.roundRect(TOWER_X - 12, GROUND_Y - 30, 24, 38, [12, 12, 0, 0])
-  ctx.fill()
-
-  ctx.fillStyle = stone
-  ctx.beginPath()
-  ctx.ellipse(TOWER_X, topY, 52, 13, 0, 0, Math.PI * 2)
-  ctx.fill()
-}
-
 /**
  * Draws the tower and its cannon.
  * @param angle barrel direction in radians; 0 points right, -PI/2 straight up.
+ * @param recoil 1 at the moment of firing, falling to 0 as the cannon settles.
  */
-export function drawTower(ctx: CanvasRenderingContext2D, angle: number) {
-  drawBody(ctx)
+export function drawTower(ctx: CanvasRenderingContext2D, angle: number, recoil = 0) {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)'
+  ctx.beginPath()
+  ctx.ellipse(TOWER_X + 10, GROUND_Y + 3, 96, 14, 0, 0, Math.PI * 2)
+  ctx.fill()
+
+  drawSprite(ctx, base(), TOWER_X, GROUND_Y + 4)
 
   ctx.save()
   ctx.translate(TOWER_X, CANNON_PIVOT_Y)
   ctx.rotate(angle)
-
   drawAimLine(ctx)
+  drawSprite(ctx, barrel(), -recoil * 9, 0)
 
-  const metal = ctx.createLinearGradient(0, -13, 0, 13)
-  metal.addColorStop(0, '#666d79')
-  metal.addColorStop(1, '#14171d')
-  ctx.fillStyle = metal
-  ctx.beginPath()
-  ctx.roundRect(0, -11, 62, 22, 5)
-  ctx.fill()
-  ctx.fillRect(56, -14, 12, 28)
+  if (recoil > 0.6) {
+    ctx.fillStyle = 'rgba(120, 240, 255, 0.55)'
+    ctx.beginPath()
+    ctx.arc(78, 0, 15 * recoil, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#eaffff'
+    ctx.fillRect(70, -3, 30 * recoil, 6)
+  }
   ctx.restore()
 
-  ctx.fillStyle = '#3a3f47'
-  ctx.beginPath()
-  ctx.arc(TOWER_X, CANNON_PIVOT_Y, 24, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.fillStyle = '#e0a23b'
-  ctx.beginPath()
-  ctx.arc(TOWER_X, CANNON_PIVOT_Y, 8, 0, Math.PI * 2)
-  ctx.fill()
+  drawSprite(ctx, turret(), TOWER_X, CANNON_PIVOT_Y)
 }

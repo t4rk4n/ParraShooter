@@ -85,7 +85,7 @@ function shootTower(world: World, trooper: Trooper) {
     toX: TOWER_X + Math.sign(trooper.x - TOWER_X) * 46,
     toY: CANNON_PIVOT_Y + TOWER.muzzleLength,
     age: 0,
-    duration: 0.15,
+    duration: 0.2,
   })
 }
 

@@ -16,14 +16,14 @@
   line-height: 1;
   font-style: italic;
   letter-spacing: -0.02em;
-  color: #d9d3c5;
+  color: #e6f6ff;
   text-shadow:
-    0 0.45cqw 0 #3d100c,
+    0 0.45cqw 0 #0b4d63,
     0 0.9cqw 1.8cqw rgba(0, 0, 0, 0.8);
 }
 
 .start-title span {
-  color: #c4472f;
+  color: #4fe3f0;
 }
 
 .start-tagline {
@@ -40,11 +40,11 @@
   font-size: 2cqw;
   font-weight: 800;
   text-transform: uppercase;
-  color: #f3e9da;
-  background: linear-gradient(#a93a28, #6d1f16);
+  color: #e6fdff;
+  background: linear-gradient(#14586c, #0a2a3a);
   border: 0;
   border-radius: 1cqw;
-  box-shadow: 0 0.5cqw 0 #32100b;
+  box-shadow: 0 0.5cqw 0 #04141d;
   cursor: pointer;
 }
 
@@ -54,7 +54,7 @@
 
 .start-button:active {
   transform: translateY(0.35cqw);
-  box-shadow: 0 0.15cqw 0 #32100b;
+  box-shadow: 0 0.15cqw 0 #04141d;
 }
 
 .start-button:focus-visible {

@@ -1,10 +1,12 @@
 import { TOWER_X } from '../constants'
 import type { Controls } from '../input'
+import { CANNON, TROOPER } from '../logic/config'
 import type { Status, Trooper, World } from '../logic/types'
 import { step } from '../logic/world'
 import { drawBackground } from '../render/background'
 import { drawEffect, drawShell } from '../render/combat'
 import { drawHud } from '../render/hud'
+import { drawPixelated } from '../render/pixel'
 import { drawTower } from '../render/tower'
 import { drawFallingTrooper, drawParatrooper, drawPlane, drawSoldier } from '../render/units'
 
@@ -18,9 +20,16 @@ function drawTrooper(ctx: CanvasRenderingContext2D, trooper: Trooper, time: numb
   } else if (state === 'falling') {
     drawFallingTrooper(ctx, x, y, time * 9)
   } else {
-    const bob = state === 'walking' ? Math.sin(time * 10 + id) : 0
-    drawSoldier(ctx, x, y, Math.sign(TOWER_X - x), bob)
+    const step = state === 'walking' ? time * 7 + id : null
+    // The shot timer has just been reset when the rifle goes off.
+    const firing = state === 'shooting' && trooper.shotTimer > TROOPER.shotInterval - 0.09
+    drawSoldier(ctx, x, y, Math.sign(TOWER_X - x), step, firing)
   }
+}
+
+/** Kick of the cannon: 1 as it fires, back to 0 a quarter of the reload later. */
+function recoil(world: World) {
+  return Math.max(0, (world.cooldowns.cannon / CANNON.cooldown - 0.75) * 4)
 }
 
 /** Returns the per-frame function that advances the world and draws it. */
@@ -43,14 +52,17 @@ export function createLevelScene(
       if (!isPaused()) step(world, input, dt)
     }
 
-    drawBackground(ctx, world.time)
-    for (const plane of world.planes) {
-      drawPlane(ctx, plane.x, plane.y, plane.direction, world.time)
-    }
-    drawTower(ctx, world.angle)
-    for (const trooper of world.troopers) drawTrooper(ctx, trooper, world.time)
-    for (const shell of world.shells) drawShell(ctx, shell)
-    for (const effect of world.effects) drawEffect(ctx, effect)
+    drawPixelated(ctx, (art) => {
+      drawBackground(art, world.time)
+      for (const plane of world.planes) {
+        drawPlane(art, plane.x, plane.y, plane.direction, world.time)
+      }
+      drawTower(art, world.angle, recoil(world))
+      for (const trooper of world.troopers) drawTrooper(art, trooper, world.time)
+      for (const shell of world.shells) drawShell(art, shell)
+      for (const effect of world.effects) drawEffect(art, effect)
+    })
+    // Drawn afterwards at full resolution so the text stays crisp.
     drawHud(ctx, world)
 
     if (!reported && world.status !== 'playing') {

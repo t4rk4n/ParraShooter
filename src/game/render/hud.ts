@@ -2,7 +2,7 @@ import { WORLD_HEIGHT, WORLD_WIDTH } from '../constants'
 import { BLAST, CANNON, LEVEL_1, TOWER } from '../logic/config'
 import type { World } from '../logic/types'
 
-const FONT = "'Segoe UI', system-ui, sans-serif"
+const FONT = "Bahnschrift, 'Segoe UI', system-ui, sans-serif"
 const SLOT_WIDTH = 108
 const SLOT_HEIGHT = 58
 const SLOT_GAP = 10
@@ -12,13 +12,19 @@ const HUD_WIDTH = WORLD_WIDTH / HUD_SCALE
 const HUD_HEIGHT = WORLD_HEIGHT / HUD_SCALE
 
 function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
-  ctx.fillStyle = 'rgba(14, 20, 12, 0.65)'
+  const cut = 10
+  ctx.fillStyle = 'rgba(8, 14, 26, 0.78)'
   ctx.beginPath()
-  ctx.roundRect(x, y, w, h, 10)
+  ctx.moveTo(x + cut, y)
+  ctx.lineTo(x + w, y)
+  ctx.lineTo(x + w, y + h - cut)
+  ctx.lineTo(x + w - cut, y + h)
+  ctx.lineTo(x, y + h)
+  ctx.lineTo(x, y + cut)
+  ctx.closePath()
   ctx.fill()
-  // A faint edge keeps the panel visible against the dark ground.
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)'
-  ctx.lineWidth = 1
+  ctx.strokeStyle = 'rgba(79, 227, 240, 0.55)'
+  ctx.lineWidth = 1.5
   ctx.stroke()
 }
 
