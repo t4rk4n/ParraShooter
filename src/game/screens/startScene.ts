@@ -3,12 +3,12 @@ import { drawBackground } from '../render/background'
 import { drawTower } from '../render/tower'
 import { drawParatrooper, drawPlane } from '../render/units'
 
-const PLANE_SPEED = 130
+const PLANE_SPEED = 180
 const FALL_SPEED = 34
 /** Horizontal drop points, kept clear of the title and tower in the middle. */
-const DROPS = [150, 300, 980, 1130] as const
-const DROP_HEIGHT = 190
-const FALL_DISTANCE = 330
+const DROPS = [190, 375, 1225, 1410] as const
+const DROP_HEIGHT = 240
+const FALL_DISTANCE = 410
 
 /** Attract-mode animation behind the start menu. Purely visual, no game logic. */
 export function drawStartScene(ctx: CanvasRenderingContext2D, time: number) {
@@ -16,7 +16,7 @@ export function drawStartScene(ctx: CanvasRenderingContext2D, time: number) {
 
   const flight = WORLD_WIDTH + 400
   const planeX = ((time * PLANE_SPEED) % flight) - 200
-  drawPlane(ctx, planeX, 120, 1, time)
+  drawPlane(ctx, planeX, 150, 1, time)
 
   DROPS.forEach((dropX, index) => {
     const fallen = (time * FALL_SPEED + index * 85) % FALL_DISTANCE

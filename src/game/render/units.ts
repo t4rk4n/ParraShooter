@@ -1,3 +1,6 @@
+/** Pale enough to stand out against the night sky and dark ground. */
+const UNIFORM = '#a3a892'
+
 /** @param direction 1 when flying right, -1 when flying left. */
 export function drawPlane(
   ctx: CanvasRenderingContext2D,
@@ -10,7 +13,7 @@ export function drawPlane(
   ctx.translate(x, y)
   ctx.scale(direction, 1)
 
-  ctx.fillStyle = '#56663f'
+  ctx.fillStyle = '#5a6068'
   ctx.beginPath()
   ctx.ellipse(0, 0, 62, 17, 0, 0, Math.PI * 2)
   ctx.fill()
@@ -22,7 +25,7 @@ export function drawPlane(
   ctx.lineTo(-26, -8)
   ctx.fill()
 
-  ctx.fillStyle = '#3f4b2e'
+  ctx.fillStyle = '#3c414a'
   ctx.beginPath()
   ctx.moveTo(-6, 2)
   ctx.lineTo(-26, 26)
@@ -30,13 +33,14 @@ export function drawPlane(
   ctx.lineTo(24, 2)
   ctx.fill()
 
-  ctx.fillStyle = '#bfe4f5'
+  // Lit cockpit.
+  ctx.fillStyle = '#f0b45a'
   ctx.beginPath()
   ctx.ellipse(28, -9, 14, 8, 0, 0, Math.PI * 2)
   ctx.fill()
 
   // Spinning propeller seen edge-on.
-  ctx.fillStyle = 'rgba(30, 30, 30, 0.55)'
+  ctx.fillStyle = 'rgba(190, 195, 205, 0.4)'
   ctx.beginPath()
   ctx.ellipse(64, 0, 3, 8 + 18 * Math.abs(Math.sin(time * 30)), 0, 0, Math.PI * 2)
   ctx.fill()
@@ -46,7 +50,7 @@ export function drawPlane(
 
 /** The person, with hands at the origin and feet 28 below. */
 function drawBody(ctx: CanvasRenderingContext2D) {
-  ctx.strokeStyle = '#2d3524'
+  ctx.strokeStyle = UNIFORM
   ctx.lineWidth = 4
   ctx.lineCap = 'round'
   ctx.beginPath()
@@ -62,7 +66,7 @@ function drawBody(ctx: CanvasRenderingContext2D) {
   ctx.lineTo(5, 26)
   ctx.stroke()
 
-  ctx.fillStyle = '#2d3524'
+  ctx.fillStyle = UNIFORM
   ctx.beginPath()
   ctx.arc(0, -2, 6, 0, Math.PI * 2)
   ctx.fill()
@@ -94,7 +98,7 @@ export function drawSoldier(
   ctx.save()
   ctx.translate(x, y - Math.abs(bob) * 3)
   drawBody(ctx)
-  ctx.strokeStyle = '#1c1c1c'
+  ctx.strokeStyle = '#6b6f78'
   ctx.lineWidth = 3
   ctx.beginPath()
   ctx.moveTo(-3 * facing, 9)
@@ -108,7 +112,7 @@ export function drawParatrooper(ctx: CanvasRenderingContext2D, x: number, y: num
   ctx.translate(x, y)
   ctx.rotate(sway)
 
-  ctx.strokeStyle = 'rgba(40, 40, 40, 0.8)'
+  ctx.strokeStyle = 'rgba(190, 190, 180, 0.6)'
   ctx.lineWidth = 1.5
   ctx.beginPath()
   for (const cordX of [-28, -10, 10, 28]) {
@@ -117,11 +121,11 @@ export function drawParatrooper(ctx: CanvasRenderingContext2D, x: number, y: num
   }
   ctx.stroke()
 
-  ctx.fillStyle = '#d9573f'
+  ctx.fillStyle = '#93352a'
   ctx.beginPath()
   ctx.ellipse(0, -34, 30, 24, 0, Math.PI, Math.PI * 2)
   ctx.fill()
-  ctx.fillStyle = '#f4e3c1'
+  ctx.fillStyle = '#b5a98e'
   ctx.beginPath()
   ctx.ellipse(0, -34, 11, 24, 0, Math.PI, Math.PI * 2)
   ctx.fill()

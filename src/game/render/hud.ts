@@ -6,12 +6,20 @@ const FONT = "'Segoe UI', system-ui, sans-serif"
 const SLOT_WIDTH = 108
 const SLOT_HEIGHT = 58
 const SLOT_GAP = 10
+/** The HUD is laid out on a smaller canvas so it does not shrink with the world. */
+const HUD_SCALE = 1.25
+const HUD_WIDTH = WORLD_WIDTH / HUD_SCALE
+const HUD_HEIGHT = WORLD_HEIGHT / HUD_SCALE
 
 function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
   ctx.fillStyle = 'rgba(14, 20, 12, 0.65)'
   ctx.beginPath()
   ctx.roundRect(x, y, w, h, 10)
   ctx.fill()
+  // A faint edge keeps the panel visible against the dark ground.
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)'
+  ctx.lineWidth = 1
+  ctx.stroke()
 }
 
 function text(
@@ -43,12 +51,12 @@ function drawHealth(ctx: CanvasRenderingContext2D, health: number) {
 }
 
 function drawScore(ctx: CanvasRenderingContext2D, world: World) {
-  panel(ctx, WORLD_WIDTH - 376, 16, 360, 44)
+  panel(ctx, HUD_WIDTH - 376, 16, 360, 44)
   // Still to arrive plus still in the air.
   const planesLeft = LEVEL_1.planes - world.planesSpawned + world.planes.length
-  text(ctx, `Planes left ${planesLeft}`,WORLD_WIDTH - 360, 39, 18)
-  text(ctx, `XP ${world.xp}`, WORLD_WIDTH - 130, 39, 18, '#9fd8ff', 'right')
-  text(ctx, `Gold ${world.gold}`, WORLD_WIDTH - 32, 39, 18, '#ffd06a', 'right')
+  text(ctx, `Planes left ${planesLeft}`, HUD_WIDTH - 360, 39, 18)
+  text(ctx, `XP ${world.xp}`, HUD_WIDTH - 130, 39, 18, '#9fd8ff', 'right')
+  text(ctx, `Gold ${world.gold}`, HUD_WIDTH - 32, 39, 18, '#ffd06a', 'right')
 }
 
 function drawSlots(ctx: CanvasRenderingContext2D, world: World) {
@@ -58,8 +66,8 @@ function drawSlots(ctx: CanvasRenderingContext2D, world: World) {
     null,
     null,
   ]
-  const left = (WORLD_WIDTH - slots.length * SLOT_WIDTH - (slots.length - 1) * SLOT_GAP) / 2
-  const top = WORLD_HEIGHT - SLOT_HEIGHT - 14
+  const left = (HUD_WIDTH - slots.length * SLOT_WIDTH - (slots.length - 1) * SLOT_GAP) / 2
+  const top = HUD_HEIGHT - SLOT_HEIGHT - 14
 
   slots.forEach((slot, index) => {
     const x = left + index * (SLOT_WIDTH + SLOT_GAP)
@@ -81,7 +89,10 @@ function drawSlots(ctx: CanvasRenderingContext2D, world: World) {
 }
 
 export function drawHud(ctx: CanvasRenderingContext2D, world: World) {
+  ctx.save()
+  ctx.scale(HUD_SCALE, HUD_SCALE)
   drawHealth(ctx, world.health)
   drawScore(ctx, world)
   drawSlots(ctx, world)
+  ctx.restore()
 }

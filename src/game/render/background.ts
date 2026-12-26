@@ -8,18 +8,35 @@ interface Cloud {
 }
 
 const CLOUDS: readonly Cloud[] = [
-  { x: 120, y: 110, size: 1.1, speed: 9 },
-  { x: 470, y: 230, size: 0.7, speed: 5 },
-  { x: 850, y: 90, size: 0.9, speed: 7 },
-  { x: 1130, y: 260, size: 1.3, speed: 11 },
+  { x: 150, y: 140, size: 1.5, speed: 9 },
+  { x: 590, y: 290, size: 0.8, speed: 5 },
+  { x: 1060, y: 110, size: 1.2, speed: 7 },
+  { x: 1410, y: 330, size: 1.6, speed: 11 },
 ]
 
+const HORIZON_Y = 694
+
 function drawCloud(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.75)'
+  ctx.fillStyle = 'rgba(12, 14, 24, 0.55)'
   ctx.beginPath()
   ctx.ellipse(x, y, 62 * size, 22 * size, 0, 0, Math.PI * 2)
   ctx.ellipse(x - 30 * size, y - 10 * size, 30 * size, 22 * size, 0, 0, Math.PI * 2)
   ctx.ellipse(x + 14 * size, y - 18 * size, 36 * size, 28 * size, 0, 0, Math.PI * 2)
+  ctx.fill()
+}
+
+function drawMoon(ctx: CanvasRenderingContext2D) {
+  const x = 1270
+  const y = 200
+  const glow = ctx.createRadialGradient(x, y, 30, x, y, 150)
+  glow.addColorStop(0, 'rgba(214, 120, 90, 0.35)')
+  glow.addColorStop(1, 'rgba(214, 120, 90, 0)')
+  ctx.fillStyle = glow
+  ctx.fillRect(x - 150, y - 150, 300, 300)
+
+  ctx.fillStyle = '#c98a6c'
+  ctx.beginPath()
+  ctx.arc(x, y, 38, 0, Math.PI * 2)
   ctx.fill()
 }
 
@@ -42,37 +59,39 @@ function drawHills(
   ctx.fill()
 }
 
-/** Sky, clouds, layered hills and a perspective ground: the "half 3D" depth cues. */
+/** Night sky over a burnt horizon, layered hills and a perspective ground. */
 export function drawBackground(ctx: CanvasRenderingContext2D, time: number) {
   const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y)
-  sky.addColorStop(0, '#2b4a7f')
-  sky.addColorStop(0.6, '#6fa8d6')
-  sky.addColorStop(1, '#f6d8a8')
+  sky.addColorStop(0, '#070a14')
+  sky.addColorStop(0.55, '#1c2340')
+  sky.addColorStop(0.85, '#4a2c3c')
+  sky.addColorStop(1, '#8a4630')
   ctx.fillStyle = sky
   ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT)
 
-  const span = WORLD_WIDTH + 240
+  drawMoon(ctx)
+
+  const span = WORLD_WIDTH + 300
   for (const cloud of CLOUDS) {
-    const x = ((cloud.x + time * cloud.speed) % span) - 120
+    const x = ((cloud.x + time * cloud.speed) % span) - 150
     drawCloud(ctx, x, cloud.y, cloud.size)
   }
 
-  drawHills(ctx, 510, 34, 0.0068, 1.2, '#7d93ab')
-  drawHills(ctx, 545, 24, 0.0105, 4.1, '#5c7f6e')
+  drawHills(ctx, 638, 34, 0.0068, 1.2, '#241f33')
+  drawHills(ctx, 681, 24, 0.0105, 4.1, '#151a22')
 
-  const horizonY = 555
-  const ground = ctx.createLinearGradient(0, horizonY, 0, WORLD_HEIGHT)
-  ground.addColorStop(0, '#6f8f4a')
-  ground.addColorStop(1, '#3d5129')
+  const ground = ctx.createLinearGradient(0, HORIZON_Y, 0, WORLD_HEIGHT)
+  ground.addColorStop(0, '#2b3022')
+  ground.addColorStop(1, '#0b0d09')
   ctx.fillStyle = ground
-  ctx.fillRect(0, horizonY, WORLD_WIDTH, WORLD_HEIGHT - horizonY)
+  ctx.fillRect(0, HORIZON_Y, WORLD_WIDTH, WORLD_HEIGHT - HORIZON_Y)
 
   // Furrows converging on a vanishing point behind the tower.
-  ctx.strokeStyle = 'rgba(30, 40, 18, 0.22)'
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)'
   ctx.lineWidth = 2
-  for (let i = -8; i <= 8; i++) {
+  for (let i = -10; i <= 10; i++) {
     ctx.beginPath()
-    ctx.moveTo(TOWER_X + i * 26, horizonY)
+    ctx.moveTo(TOWER_X + i * 26, HORIZON_Y)
     ctx.lineTo(TOWER_X + i * 190, WORLD_HEIGHT)
     ctx.stroke()
   }

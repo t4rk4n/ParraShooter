@@ -174,6 +174,21 @@ describe('enemies', () => {
     expect(fromRight.planes[0]?.direction).toBe(-1)
   })
 
+  it.each([
+    ['left', 0.1],
+    ['right', 0.9],
+  ])('drops two on the entry side and one on the exit side, coming from the %s', (_, roll) => {
+    const world = createWorld(() => roll)
+
+    run(world, LEVEL_1.firstPlaneDelay + 0.1)
+
+    const { drops, direction } = world.planes[0]
+    // Negative is the half the plane enters from, positive the half it leaves by.
+    const sides = drops.map((x) => Math.sign((x - TOWER_X) * direction))
+    expect(sides).toEqual([-1, -1, 1])
+    expect(Math.abs(drops[1] - drops[0])).toBeGreaterThanOrEqual(TROOPER.chuteHalfWidth * 2)
+  })
+
   it('drops a paratrooper when a plane passes a drop point', () => {
     const world = quietWorld()
     world.planes.push(plane({ x: 190, drops: [200] }))

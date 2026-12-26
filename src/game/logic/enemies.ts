@@ -9,18 +9,30 @@ export function rewardTrooper(world: World) {
   world.gold += TROOPER.gold
 }
 
-function pickDropX(random: () => number): number {
+/**
+ * Picks `count` drop positions on one side of the tower. Each gets its own slice
+ * of the side, so two parachutes never open on top of each other.
+ */
+function pickDrops(random: () => number, side: 'left' | 'right', count: number): number[] {
   const width = TOWER_X - LEVEL_1.dropClearance - LEVEL_1.dropEdge
-  const offset = LEVEL_1.dropEdge + random() * width
-  return random() < 0.5 ? offset : WORLD_WIDTH - offset
+  const slice = width / count
+
+  return Array.from({ length: count }, (_, index) => {
+    const jitter = random() * (slice - TROOPER.chuteHalfWidth * 2)
+    const fromEdge = LEVEL_1.dropEdge + index * slice + jitter
+    return side === 'left' ? fromEdge : WORLD_WIDTH - fromEdge
+  })
 }
 
 function createPlane(world: World): Plane {
   const { random } = world
   const direction = random() < 0.5 ? 1 : -1
-  const dropCount =
-    PLANE.minDrops + Math.floor(random() * (PLANE.maxDrops - PLANE.minDrops + 1))
-  const drops = Array.from({ length: dropCount }, () => pickDropX(random))
+  const [entry, exit] =
+    direction === 1 ? (['left', 'right'] as const) : (['right', 'left'] as const)
+  const drops = [
+    ...pickDrops(random, entry, PLANE.dropsOnEntry),
+    ...pickDrops(random, exit, PLANE.dropsOnExit),
+  ]
 
   return {
     id: world.nextId++,

@@ -6,21 +6,22 @@ export const TOWER = {
   muzzleLength: 68,
 } as const
 
-export const CANNON = { cooldown: 1, shellSpeed: 900, shellRadius: 5 } as const
+export const CANNON = { cooldown: 1, shellSpeed: 1150, shellRadius: 5 } as const
 
 export const BLAST = { cooldown: 10, radius: 260 } as const
 
 export const PLANE = {
   hp: 3,
-  speed: 120,
-  minY: 100,
-  maxY: 160,
+  speed: 220,
+  minY: 130,
+  maxY: 220,
   /** How far outside the screen a plane appears and disappears. */
   margin: 100,
   halfWidth: 66,
   halfHeight: 22,
-  minDrops: 3,
-  maxDrops: 4,
+  /** Paratroopers dropped before passing the tower, and after it. */
+  dropsOnEntry: 2,
+  dropsOnExit: 1,
   xp: 50,
   gold: 30,
 } as const
@@ -28,7 +29,7 @@ export const PLANE = {
 export const TROOPER = {
   chuteSpeed: 42,
   gravity: 600,
-  walkSpeed: 45,
+  walkSpeed: 55,
   /** Distance from the tower's centre where a soldier stops to shoot. */
   range: 130,
   shotInterval: 1.5,
@@ -49,6 +50,6 @@ export const LEVEL_1 = {
   firstPlaneDelay: 1.5,
   planeInterval: 9,
   /** Troopers are never dropped closer than this to the tower's centre. */
-  dropClearance: 170,
-  dropEdge: 90,
+  dropClearance: 210,
+  dropEdge: 110,
 } as const

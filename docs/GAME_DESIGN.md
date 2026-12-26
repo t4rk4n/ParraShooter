@@ -1,6 +1,6 @@
 # ParraShooter — game design
 
-A 2D browser game with a half-3D look, in the tower defence family.
+A 2D browser game with a half-3D look, in the tower defence family. The tone is dark: night sky, burnt horizon, and a world that feels large around a small tower.
 
 ## First levels
 
@@ -32,7 +32,7 @@ A 2D browser game with a half-3D look, in the tower defence family.
 ## Level 1 as built
 
 - Tower health 100. Each enemy shot takes 4.
-- 5 planes, 9 seconds apart, each dropping 3 or 4 paratroopers.
+- 5 planes, 9 seconds apart, each dropping 3 paratroopers: two on the side it comes from, one on the far side before it leaves.
 - Cleared when every plane has come and no enemy is left. Lost at 0 health.
 - Paratrooper: 10 XP, 5 gold. Plane: 50 XP, 30 gold.
 - Tuning numbers live in `src/game/logic/config.ts`.

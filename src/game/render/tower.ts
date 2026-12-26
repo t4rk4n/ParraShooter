@@ -28,9 +28,9 @@ function drawBody(ctx: CanvasRenderingContext2D) {
 
   // Horizontal shading makes the flat shape read as a round tower.
   const stone = ctx.createLinearGradient(TOWER_X - 56, 0, TOWER_X + 56, 0)
-  stone.addColorStop(0, '#6d6a66')
-  stone.addColorStop(0.35, '#c3bdb2')
-  stone.addColorStop(1, '#4d4a47')
+  stone.addColorStop(0, '#3b3a40')
+  stone.addColorStop(0.35, '#77737a')
+  stone.addColorStop(1, '#26252b')
   ctx.fillStyle = stone
   ctx.beginPath()
   ctx.moveTo(TOWER_X - 58, GROUND_Y)
@@ -49,7 +49,8 @@ function drawBody(ctx: CanvasRenderingContext2D) {
     ctx.stroke()
   }
 
-  ctx.fillStyle = '#2f2a26'
+  // Lamp light behind the door.
+  ctx.fillStyle = '#e0913a'
   ctx.beginPath()
   ctx.roundRect(TOWER_X - 12, GROUND_Y - 30, 24, 38, [12, 12, 0, 0])
   ctx.fill()
@@ -74,8 +75,8 @@ export function drawTower(ctx: CanvasRenderingContext2D, angle: number) {
   drawAimLine(ctx)
 
   const metal = ctx.createLinearGradient(0, -13, 0, 13)
-  metal.addColorStop(0, '#8b929c')
-  metal.addColorStop(1, '#23272e')
+  metal.addColorStop(0, '#666d79')
+  metal.addColorStop(1, '#14171d')
   ctx.fillStyle = metal
   ctx.beginPath()
   ctx.roundRect(0, -11, 62, 22, 5)

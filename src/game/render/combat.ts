@@ -10,7 +10,7 @@ export function drawShell(ctx: CanvasRenderingContext2D, shell: Shell) {
   ctx.lineTo(shell.x - shell.vx * 0.022, shell.y - shell.vy * 0.022)
   ctx.stroke()
 
-  ctx.fillStyle = '#23272e'
+  ctx.fillStyle = '#ffd98a'
   ctx.beginPath()
   ctx.arc(shell.x, shell.y, CANNON.shellRadius, 0, Math.PI * 2)
   ctx.fill()
