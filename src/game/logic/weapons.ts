@@ -1,5 +1,5 @@
 import { CANNON_PIVOT_Y, TOWER_X, WORLD_HEIGHT, WORLD_WIDTH } from '../constants'
-import { BLAST, CANNON, PLANES, SHIELD_PADDING, TOWER, TROOPER } from './config'
+import { CANNON, PLANES, SHIELD_PADDING, TOWER, TROOPER } from './config'
 import { rewardTrooper } from './enemies'
 import type { Input, Plane, Shell, World } from './types'
 
@@ -19,13 +19,13 @@ function fireCannon(world: World) {
     vx: cos * CANNON.shellSpeed,
     vy: sin * CANNON.shellSpeed,
   })
-  world.cooldowns.cannon = CANNON.cooldown
+  world.cooldowns.cannon = world.loadout.cannonCooldown
 }
 
 function fireBlast(world: World) {
   world.troopers = world.troopers.filter((trooper) => {
     const distance = Math.hypot(trooper.x - TOWER_X, trooper.y - CANNON_PIVOT_Y)
-    if (distance > BLAST.radius) return true
+    if (distance > world.loadout.blastRadius) return true
     rewardTrooper(world)
     burst(world, trooper.x, trooper.y + TROOPER.bodyOffsetY, 24)
     return false
@@ -34,11 +34,11 @@ function fireBlast(world: World) {
     kind: 'ring',
     x: TOWER_X,
     y: CANNON_PIVOT_Y,
-    radius: BLAST.radius,
+    radius: world.loadout.blastRadius,
     age: 0,
     duration: 0.5,
   })
-  world.cooldowns.blast = BLAST.cooldown
+  world.cooldowns.blast = world.loadout.blastCooldown
 }
 
 export function updateWeapons(world: World, input: Input, dt: number) {
@@ -72,7 +72,7 @@ function hitSomething(world: World, shell: Shell): boolean {
       world.effects.push({ kind: 'shield', x, y, radius: 34, age: 0, duration: 0.3 })
       return true
     }
-    plane.hp--
+    plane.hp -= world.loadout.cannonDamage
     burst(world, x, y, 20)
     if (plane.hp <= 0) {
       world.planes = world.planes.filter((p) => p !== plane)

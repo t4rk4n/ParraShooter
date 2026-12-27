@@ -12,11 +12,13 @@ const DROP_HEIGHT = 240
 const FALL_DISTANCE = 410
 
 /** Attract-mode animation behind the start menu. Purely visual, no game logic. */
-export function drawStartScene(target: CanvasRenderingContext2D, time: number) {
-  drawPixelated(target, (ctx) => drawScene(ctx, time))
+export function createStartScene(towerLevel: number) {
+  return (target: CanvasRenderingContext2D, time: number) => {
+    drawPixelated(target, (ctx) => drawScene(ctx, time, towerLevel))
+  }
 }
 
-function drawScene(ctx: CanvasRenderingContext2D, time: number) {
+function drawScene(ctx: CanvasRenderingContext2D, time: number, towerLevel: number) {
   drawBackground(ctx, time)
 
   const flight = WORLD_WIDTH + 400
@@ -33,5 +35,5 @@ function drawScene(ctx: CanvasRenderingContext2D, time: number) {
 
   // Sweep the cannon across the sky; it never dips below horizontal.
   const angle = -Math.PI / 2 + Math.sin(time * 0.6) * 1.25
-  drawTower(ctx, angle)
+  drawTower(ctx, angle, 0, towerLevel)
 }

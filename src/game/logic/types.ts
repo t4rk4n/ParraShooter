@@ -56,9 +56,20 @@ export type Effect =
   | (EffectBase & { kind: 'shield'; radius: number })
   | (EffectBase & { kind: 'tracer'; toX: number; toY: number })
 
+/** The player's upgraded stats for one level attempt. */
+export interface Loadout {
+  towerLevel: number
+  towerHealth: number
+  cannonDamage: number
+  cannonCooldown: number
+  blastCooldown: number
+  blastRadius: number
+}
+
 export type Status = 'playing' | 'won' | 'lost'
 
 export interface World {
+  loadout: Loadout
   status: Status
   time: number
   /** Cannon direction in radians: -PI is left, -PI/2 up, 0 right. */

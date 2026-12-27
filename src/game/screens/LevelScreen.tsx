@@ -1,30 +1,43 @@
 import { useEffect, useRef, useState } from 'react'
 import { GameCanvas } from '../GameCanvas'
 import { createControls } from '../input'
-import type { Status } from '../logic/types'
+import type { Loadout, Status } from '../logic/types'
 import { createWorld } from '../logic/world'
 import { createLevelScene } from './levelScene'
 import './LevelScreen.css'
 
 interface LevelScreenProps {
+  loadout: Loadout
+  /** Called once when the level ends, with what was earned in it. */
+  onReward: (xp: number, gold: number) => void
   onRetry: () => void
   onExit: () => void
 }
 
-function createSession(onEnd: (status: Status) => void) {
-  const world = createWorld()
+function createSession(
+  loadout: Loadout,
+  onEnd: (status: Status, xp: number, gold: number) => void,
+) {
+  const world = createWorld(Math.random, loadout)
   const controls = createControls()
   // Plain flag so the animation loop sees a change on its very next frame.
   const pause = { active: false }
-  const draw = createLevelScene(world, controls, () => pause.active, onEnd)
+  const draw = createLevelScene(world, controls, () => pause.active, (status) => {
+    onEnd(status, world.xp, world.gold)
+  })
   return { world, controls, pause, draw }
 }
 
-export function LevelScreen({ onRetry, onExit }: LevelScreenProps) {
+export function LevelScreen({ loadout, onReward, onRetry, onExit }: LevelScreenProps) {
   const viewRef = useRef<HTMLDivElement>(null)
   const [status, setStatus] = useState<Status>('playing')
   const [paused, setPaused] = useState(false)
-  const [{ world, controls, pause, draw }] = useState(() => createSession(setStatus))
+  const [{ world, controls, pause, draw }] = useState(() =>
+    createSession(loadout, (result, xp, gold) => {
+      setStatus(result)
+      onReward(xp, gold)
+    }),
+  )
 
   const changePause = (active: boolean) => {
     pause.active = active

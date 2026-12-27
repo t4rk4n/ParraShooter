@@ -1,6 +1,6 @@
 import { TOWER_X } from '../constants'
 import type { Controls } from '../input'
-import { CANNON, TROOPER } from '../logic/config'
+import { TROOPER } from '../logic/config'
 import type { Status, Trooper, World } from '../logic/types'
 import { step } from '../logic/world'
 import { drawBackground } from '../render/background'
@@ -35,7 +35,7 @@ function drawTrooper(ctx: CanvasRenderingContext2D, trooper: Trooper, time: numb
 
 /** Kick of the cannon: 1 as it fires, back to 0 a quarter of the reload later. */
 function recoil(world: World) {
-  return Math.max(0, (world.cooldowns.cannon / CANNON.cooldown - 0.75) * 4)
+  return Math.max(0, (world.cooldowns.cannon / world.loadout.cannonCooldown - 0.75) * 4)
 }
 
 /** Returns the per-frame function that advances the world and draws it. */
@@ -64,7 +64,7 @@ export function createLevelScene(
         if (plane.kind === 'heavy') drawCarrier(art, plane, world.time)
         else drawPlane(art, plane.x, plane.y, plane.direction, world.time)
       }
-      drawTower(art, world.angle, recoil(world))
+      drawTower(art, world.angle, recoil(world), world.loadout.towerLevel)
       for (const trooper of world.troopers) drawTrooper(art, trooper, world.time)
       for (const shell of world.shells) drawShell(art, shell)
       for (const effect of world.effects) drawEffect(art, effect)

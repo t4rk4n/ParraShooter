@@ -1,0 +1,102 @@
+.upgrades {
+  position: absolute;
+  inset: 0;
+  padding: 2cqw 3cqw;
+  font-size: 1.5cqw;
+  pointer-events: none;
+}
+
+.upgrades header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.upgrades h1 {
+  margin: 0;
+  font-size: 3.6cqw;
+  font-style: italic;
+  color: #4fe3f0;
+}
+
+.upgrades header button {
+  justify-self: start;
+}
+
+.upgrades header p {
+  justify-self: end;
+  display: flex;
+  gap: 2cqw;
+  margin: 0;
+  font-size: 2cqw;
+  font-weight: 800;
+}
+
+.upgrades .xp {
+  color: #9fd8ff;
+}
+
+.upgrades .gold {
+  color: #ffd06a;
+}
+
+.upgrade-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: start;
+  gap: 2cqw;
+  margin-top: 3cqw;
+}
+
+.upgrade-cards section {
+  padding: 1.2cqw 1.6cqw;
+  background: rgba(8, 14, 26, 0.9);
+  border: 1px solid rgba(79, 227, 240, 0.55);
+  border-radius: 0.8cqw;
+}
+
+.upgrade-cards h2 {
+  margin: 0 0 0.6cqw;
+  font-size: 2.2cqw;
+}
+
+.upgrade-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqw;
+  padding: 0.8cqw 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.upgrade-row strong,
+.upgrade-row span {
+  display: block;
+}
+
+.upgrade-row span {
+  color: #a9bdd4;
+}
+
+.upgrades button {
+  pointer-events: auto;
+  min-width: 9cqw;
+  padding: 0.6cqw 1.4cqw;
+  font: inherit;
+  font-weight: 800;
+  color: #e6fdff;
+  background: linear-gradient(#14586c, #0a2a3a);
+  border: 0;
+  border-radius: 0.6cqw;
+  cursor: pointer;
+}
+
+.upgrades button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.upgrades button:focus-visible {
+  outline: 0.25cqw solid #fff;
+  outline-offset: 0.2cqw;
+}

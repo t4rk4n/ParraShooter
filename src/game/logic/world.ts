@@ -1,15 +1,28 @@
 import { updateAim } from './aim'
-import { LEVEL_1, TOWER } from './config'
+import { BLAST, CANNON, LEVEL_1, TOWER } from './config'
 import { spawnPlanes, updatePlanes, updateTroopers } from './enemies'
-import type { Input, World } from './types'
+import type { Input, Loadout, World } from './types'
 import { updateShells, updateWeapons } from './weapons'
 
-export function createWorld(random: () => number = Math.random): World {
+export const BASE_LOADOUT: Loadout = {
+  towerLevel: 1,
+  towerHealth: TOWER.health,
+  cannonDamage: 1,
+  cannonCooldown: CANNON.cooldown,
+  blastCooldown: BLAST.cooldown,
+  blastRadius: BLAST.radius,
+}
+
+export function createWorld(
+  random: () => number = Math.random,
+  loadout: Loadout = BASE_LOADOUT,
+): World {
   return {
+    loadout,
     status: 'playing',
     time: 0,
     angle: -Math.PI / 2,
-    health: TOWER.health,
+    health: loadout.towerHealth,
     xp: 0,
     gold: 0,
     cooldowns: { cannon: 0, blast: 0 },

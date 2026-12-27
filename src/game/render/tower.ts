@@ -90,6 +90,44 @@ const barrel = sprite(48, 18, 0, 9, (paint) => {
   paint(43, 11, 4, 5, MID)
 })
 
+const GOLD = '#d9a93c'
+
+/** Level 2: armoured bastions with their own lamps and antennae. */
+const bastions = sprite(150, 66, 75, 66, (paint) => {
+  for (const center of [26, 124]) {
+    slab(paint, center, 40, 26, 13, 18)
+    slab(paint, center, 30, 11, 9, 11)
+    paint(center - 2, 46, 4, 14, GLOW)
+    paint(center - 6, 33, 12, 3, OUTLINE)
+    paint(center, 16, 1, 14, LIGHT)
+    paint(center - 1, 14, 3, 3, '#ff4d5e')
+  }
+  // Braces tying the bastions to the keep.
+  for (const x of [38, 94]) {
+    paint(x, 50, 18, 5, OUTLINE)
+    paint(x, 51, 18, 3, MID)
+  }
+})
+
+/** Level 3: shield pylons and gold trim. */
+const pylons = sprite(176, 92, 88, 92, (paint) => {
+  for (const center of [10, 166]) {
+    slab(paint, center, 66, 26, 6, 10)
+    paint(center - 3, 24, 6, 44, OUTLINE)
+    paint(center - 2, 25, 4, 42, MID)
+    for (let y = 32; y < 64; y += 10) paint(center - 5, y, 10, 3, GOLD)
+    paint(center - 5, 14, 10, 11, OUTLINE)
+    paint(center - 3, 16, 6, 7, GLOW)
+    paint(center - 2, 17, 2, 2, '#e8feff')
+  }
+})
+
+const trim = sprite(64, 40, 32, 40, (paint) => {
+  paint(2, 0, 60, 2, GOLD)
+  paint(8, 9, 48, 2, GOLD)
+  for (const x of [6, 56]) paint(x, 3, 2, 5, GOLD)
+})
+
 /** Targeting beam that fades out away from the muzzle. Drawn in cannon-local space. */
 function drawAimLine(ctx: CanvasRenderingContext2D) {
   const fade = ctx.createLinearGradient(AIM_LINE_START, 0, AIM_LINE_END, 0)
@@ -110,13 +148,17 @@ function drawAimLine(ctx: CanvasRenderingContext2D) {
  * @param angle barrel direction in radians; 0 points right, -PI/2 straight up.
  * @param recoil 1 at the moment of firing, falling to 0 as the cannon settles.
  */
-export function drawTower(ctx: CanvasRenderingContext2D, angle: number, recoil = 0) {
+export function drawTower(ctx: CanvasRenderingContext2D, angle: number, recoil = 0, level = 1) {
   ctx.fillStyle = 'rgba(0, 0, 0, 0.45)'
   ctx.beginPath()
   ctx.ellipse(TOWER_X + 10, GROUND_Y + 3, 96, 14, 0, 0, Math.PI * 2)
   ctx.fill()
 
+  if (level >= 3) drawSprite(ctx, pylons(), TOWER_X, GROUND_Y + 4)
   drawSprite(ctx, base(), TOWER_X, GROUND_Y + 4)
+  if (level >= 2) drawSprite(ctx, bastions(), TOWER_X, GROUND_Y + 4)
+  // The trim sits on the collar at the top of the keep.
+  if (level >= 3) drawSprite(ctx, trim(), TOWER_X, GROUND_Y - 62)
 
   ctx.save()
   ctx.translate(TOWER_X, CANNON_PIVOT_Y)

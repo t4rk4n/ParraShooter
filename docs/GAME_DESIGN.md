@@ -7,7 +7,7 @@ Art style: original, futuristic military pixel art with a fine grain, in a neon 
 ## First levels
 
 - The tower is fixed to the ground in the middle of the screen.
-- The cannon points at the mouse. It never dips below horizontal.
+- The cannon points at the mouse. It never dips below horizontal. The pointer is a single dim pixel.
 - `1`–`4` fire weapons.
 - `Esc` opens the pause menu (resume, restart, main menu).
 - At most four weapons can be equipped at a time.
@@ -32,6 +32,20 @@ Art style: original, futuristic military pixel art with a fine grain, in a neon 
 
 - Every enemy and plane gives XP and gold.
 - XP and gold buy new towers, weapons and more.
+
+## Upgrades
+
+Rewards are banked when a level ends, won or lost, and saved in the browser. Leaving or restarting mid-level discards them.
+
+| Upgrade | Paid with | Levels | Costs |
+| ------- | --------- | ------ | ----- |
+| Cannon damage | XP | 1, 2, 3, 4 | 150, 350, 700 |
+| Cannon cooldown (s) | XP | 1, 0.85, 0.7, 0.55 | 100, 250, 500 |
+| Blast cooldown (s) | XP | 10, 8.5, 7, 5.5 | 120, 300, 600 |
+| Blast radius | XP | 260, 320, 390, 470 | 120, 300, 600 |
+| Tower health (and look) | gold | 100, 150, 220 | 200, 500 |
+
+Testing tools on the start screen: dev mode lends 10000 XP and gold on a separate save (switching it off restores the real one), and reset clears all progress.
 
 ## Level 1 as built
 

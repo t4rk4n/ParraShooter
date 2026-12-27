@@ -277,6 +277,48 @@ describe('carrier', () => {
   })
 })
 
+describe('loadout', () => {
+  const upgraded = {
+    towerLevel: 3,
+    towerHealth: 220,
+    cannonDamage: 3,
+    cannonCooldown: 0.5,
+    blastCooldown: 4,
+    blastRadius: 800,
+  }
+
+  it('gives the upgraded tower its health', () => {
+    expect(createWorld(() => 0.5, upgraded).health).toBe(220)
+  })
+
+  it('applies cannon damage and cooldown', () => {
+    const world = createWorld(() => 0.5, upgraded)
+    world.spawnTimer = Number.POSITIVE_INFINITY
+    const target = plane()
+    world.planes.push(target)
+
+    step(world, fire(1), FRAME)
+    expect(world.cooldowns.cannon).toBe(0.5)
+    for (let i = 0; i < 40; i++) {
+      target.x = TOWER_X
+      step(world, input(), FRAME)
+    }
+
+    expect(world.planes).toHaveLength(0)
+  })
+
+  it('applies blast radius and cooldown', () => {
+    const world = createWorld(() => 0.5, upgraded)
+    world.spawnTimer = Number.POSITIVE_INFINITY
+    world.troopers.push(trooper({ x: 60, y: GROUND_Y - 28, state: 'walking' }))
+
+    step(world, fire(2), FRAME)
+
+    expect(world.troopers).toHaveLength(0)
+    expect(world.cooldowns.blast).toBe(4)
+  })
+})
+
 describe('level end', () => {
   it('is lost when the tower has no health left', () => {
     const world = quietWorld()

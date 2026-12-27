@@ -1,5 +1,5 @@
 import { WORLD_HEIGHT, WORLD_WIDTH } from '../constants'
-import { BLAST, CANNON, LEVEL_1, TOWER } from '../logic/config'
+import { LEVEL_1 } from '../logic/config'
 import type { World } from '../logic/types'
 
 const FONT = "Bahnschrift, 'Segoe UI', system-ui, sans-serif"
@@ -44,11 +44,11 @@ function text(
   ctx.fillText(value, x, y)
 }
 
-function drawHealth(ctx: CanvasRenderingContext2D, health: number) {
+function drawHealth(ctx: CanvasRenderingContext2D, health: number, maxHealth: number) {
   panel(ctx, 16, 16, 300, 44)
   text(ctx, 'Tower', 30, 39, 18)
 
-  const ratio = health / TOWER.health
+  const ratio = health / maxHealth
   ctx.fillStyle = 'rgba(255, 255, 255, 0.2)'
   ctx.fillRect(96, 29, 160, 18)
   ctx.fillStyle = ratio > 0.5 ? '#7fd15a' : ratio > 0.25 ? '#ffb23f' : '#ef5a43'
@@ -67,8 +67,8 @@ function drawScore(ctx: CanvasRenderingContext2D, world: World) {
 
 function drawSlots(ctx: CanvasRenderingContext2D, world: World) {
   const slots = [
-    { name: 'Cannon', remaining: world.cooldowns.cannon, cooldown: CANNON.cooldown },
-    { name: 'Blast', remaining: world.cooldowns.blast, cooldown: BLAST.cooldown },
+    { name: 'Cannon', remaining: world.cooldowns.cannon, cooldown: world.loadout.cannonCooldown },
+    { name: 'Blast', remaining: world.cooldowns.blast, cooldown: world.loadout.blastCooldown },
     null,
     null,
   ]
@@ -88,7 +88,7 @@ function drawSlots(ctx: CanvasRenderingContext2D, world: World) {
     const color = slot ? '#fff' : 'rgba(255, 255, 255, 0.4)'
     text(ctx, String(index + 1), x + 12, top + 18, 18, '#ffb23f')
     text(ctx, slot?.name ?? 'Empty', x + SLOT_WIDTH / 2, top + 40, 17, color, 'center')
-    if (slot && slot.remaining > 0 && slot.cooldown > 1) {
+    if (slot && slot.remaining > 0 && slot.cooldown > 2) {
       text(ctx, `${Math.ceil(slot.remaining)}s`, x + SLOT_WIDTH - 10, top + 18, 16, '#fff', 'right')
     }
   })
@@ -97,7 +97,7 @@ function drawSlots(ctx: CanvasRenderingContext2D, world: World) {
 export function drawHud(ctx: CanvasRenderingContext2D, world: World) {
   ctx.save()
   ctx.scale(HUD_SCALE, HUD_SCALE)
-  drawHealth(ctx, world.health)
+  drawHealth(ctx, world.health, world.loadout.towerHealth)
   drawScore(ctx, world)
   drawSlots(ctx, world)
   ctx.restore()
